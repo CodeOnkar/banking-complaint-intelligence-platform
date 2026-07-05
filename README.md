@@ -183,7 +183,7 @@ All 18 charts are available in [`charts/`](charts/).
 
 ---
 
-## 🏛️ Policy Recommendations (RBI Framing)
+## 🏛️ Policy Recommendations 
 
 | # | Recommendation | Priority | Data Basis |
 |---|---------------|----------|------------|
@@ -195,44 +195,7 @@ All 18 charts are available in [`charts/`](charts/).
 
 ---
 
-## 💼 Resume Bullet Points
 
-```
-Banking Complaint Intelligence & Policy Analytics Platform
-(Python · SQL · NLP · scikit-learn · Power BI)
-
-• Engineered chunked ETL pipeline (Pandas, 150K rows/batch) to process 3,093,136
-  CFPB complaints across 18 dimensions, reducing peak RAM by ~60% via dtype optimization
-
-• Identified Big 3 credit bureaus (Equifax/TransUnion/Experian) account for 44.3%
-  (1.37M) of all US financial complaints — with Credit Reporting surging +357% (2018–2022)
-
-• Benchmarked 6,566 financial institutions on timely response, dispute rate, and
-  monetary relief; flagged Wells Fargo (96.2% timely) and Ocwen (17.2% dispute rate)
-  as high-priority regulatory targets
-
-• Built NLP pipeline on 1,111,330 consumer narratives — tokenization, stopword removal,
-  keyword extraction (40 terms), 10 complaint themes; Credit Disputes = 37.9% of all text
-
-• Developed TF-IDF + Logistic Regression complaint classifier (80.52% accuracy, 10 classes,
-  202K training samples, 15K features); real-time predictions at 88–96% confidence
-
-• Built trend decomposition forecasting model projecting 746K complaints in 2023
-  and 849K in 2024 — identifying October as peak month (+12.4% seasonal index)
-
-• Generated 5 RBI-framed policy recommendations backed by quantified evidence
-  including proposed Credit Bureau Reform Act and Emergency Relief Protocol
-
-• Delivered an 8-page interactive HTML dashboard, Jupyter notebook, 9-sheet Excel
-  workbook, SQL scripts, ML model, 18 charts, and an 11-section policy report
-```
-
----
-
-## 🎯 RBI Interview Quick Reference
-
-**30-Second Pitch:**
-> "I built an end-to-end analytics platform on 3 million real CFPB banking complaints. I engineered memory-efficient data pipelines, performed deep EDA across 6,566 companies and 11 years, built NLP models on over a million consumer narratives, trained an ML complaint classifier at 80% accuracy, and developed forecasting models projecting complaint volumes through 2024. The analysis revealed that three credit bureaus generate 44% of all US financial complaints — a systemic failure I used to propose five RBI-aligned policy reforms."
 
 **Key Numbers to Remember:**
 - `3,093,136` total records | `6,566` companies | `11` years
