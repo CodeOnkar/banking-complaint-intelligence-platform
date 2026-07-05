@@ -18,7 +18,7 @@
 | ML Accuracy | **80.52%** (TF-IDF + Logistic Regression) |
 | 2024 Complaint Forecast | **~849,337** (range: 747K–951K) |
 | Charts Generated | **18 dark-theme professional charts** |
-| Target Use Case | **RBI Young Professional — Data Analytics & Policy Research** |
+
 
 ---
 
