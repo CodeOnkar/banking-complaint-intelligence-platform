@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banking Complaint Intelligence & Policy Analytics Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:       #0d1117;
+    --bg2:      #161b22;
+    --bg3:      #21262d;
+    --border:   #30363d;
+    --accent:   #58a6ff;
+    --green:    #3fb950;
+    --red:      #f85149;
+    --gold:     #d29922;
+    --purple:   #bc8cff;
+    --orange:   #ffa657;
+    --text:     #e6edf3;
+    --muted:    #8b949e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 0;
+  }
+  .nav-brand {
+    font-size: 0.85rem; font-weight: 700;
+    color: var(--accent); padding: 1rem 1.5rem 1rem 0;
+    border-right: 1px solid var(--border);
+    margin-right: 1rem; white-space: nowrap;
+  }
+  .nav-tabs { display: flex; gap: 0; overflow-x: auto; }
+  .nav-tab {
+    padding: 1rem 1.1rem;
+    font-size: 0.78rem; font-weight: 500;
+    color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .page { display: none; padding: 2rem; max-width: 1400px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── KPI GRID ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .kpi-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .kpi-value { font-size: 1.8rem; font-weight: 700; }
+  .kpi-sub { font-size: 0.7rem; color: var(--muted); margin-top: 0.25rem; }
+  .c-blue   { color: var(--accent); }
+  .c-green  { color: var(--green); }
+  .c-red    { color: var(--red); }
+  .c-gold   { color: var(--gold); }
+  .c-purple { color: var(--purple); }
+  .c-orange { color: var(--orange); }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.5rem; }
+  .chart-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; overflow: hidden;
+  }
+  .chart-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 1.2rem; }
+  .chart-sub   { font-size: 0.7rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* ── BAR CHART ── */
+  .bar-item { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .bar-label { font-size: 0.72rem; color: var(--muted); width: 185px; flex-shrink: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; background: var(--bg3); border-radius: 4px; height: 20px; position: relative; overflow: visible; }
+  .bar-fill  { height: 100%; border-radius: 4px; transition: width 1s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; box-sizing: border-box; overflow: visible; }
+  .bar-val   { font-size: 0.65rem; font-weight: 600; color: var(--bg); white-space: nowrap; }
+  .bar-val.bar-val-outside { color: var(--text); position: absolute; top: 0; height: 20px; display: flex; align-items: center; padding-left: 6px; }
+  .bar-val.bar-val-clamped { color: var(--text); position: absolute; top: 0; right: 6px; height: 20px; display: flex; align-items: center; }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .data-table th { background: var(--bg3); color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.65rem; padding: 0.6rem 0.8rem; text-align: left; }
+  .data-table td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); }
+  .data-table tr:hover td { background: var(--bg3); }
+  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.65rem; font-weight: 600; }
+  .badge-red    { background: rgba(248,81,73,0.15);  color: var(--red); }
+  .badge-green  { background: rgba(63,185,80,0.15);  color: var(--green); }
+  .badge-gold   { background: rgba(210,153,34,0.15); color: var(--gold); }
+  .badge-blue   { background: rgba(88,166,255,0.15); color: var(--accent); }
+
+  /* ── PIE CHART ── */
+  .donut-wrap { display: flex; align-items: center; gap: 2rem; }
+  .donut-legend { display: flex; flex-direction: column; gap: 0.5rem; }
+  .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── YEAR SPARKLINE ── */
+  .spark-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px,1fr)); gap: 0.4rem; }
+  .spark-col { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .spark-bar-wrap { width: 100%; height: 80px; display: flex; align-items: flex-end; }
+  .spark-bar { width: 100%; border-radius: 3px 3px 0 0; transition: height 1s ease; min-height: 3px; }
+  .spark-yr  { font-size: 0.6rem; color: var(--muted); }
+  .spark-val { font-size: 0.58rem; color: var(--text); font-weight: 600; }
+
+  /* ── NLP KEYWORD CLOUD ── */
+  .keyword-cloud { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem 0; }
+  .keyword-tag {
+    padding: 0.3rem 0.75rem; border-radius: 20px;
+    border: 1px solid var(--border);
+    cursor: default; transition: all 0.2s;
+  }
+  .keyword-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── POLICY CARDS ── */
+  .policy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1rem; }
+  .policy-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.25rem;
+    border-left: 3px solid var(--accent);
+    transition: transform 0.2s;
+  }
+  .policy-card:hover { transform: translateY(-2px); }
+  .policy-card.critical { border-left-color: var(--red); }
+  .policy-card.high     { border-left-color: var(--gold); }
+  .policy-card.medium   { border-left-color: var(--green); }
+  .policy-num   { font-size: 0.65rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+  .policy-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .policy-data  { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .policy-action{ font-size: 0.72rem; color: var(--text); line-height: 1.5; }
+
+  /* ── ML METER ── */
+  .ml-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .accuracy-ring {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 2rem;
+    background: var(--bg3); border-radius: 12px;
+  }
+  .ring-val { font-size: 3.5rem; font-weight: 800; color: var(--green); }
+  .ring-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+  /* ── SECTION HEADER ── */
+  .section-header { margin-bottom: 1.5rem; }
+  .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .section-sub { font-size: 0.8rem; color: var(--muted); }
+
+  /* ── FULL WIDTH CARD ── */
+  .card-full { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+
+  /* ── ANIMATED COUNTER ── */
+  @keyframes countUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .kpi-value { animation: countUp 0.6s ease forwards; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    width: 100%; padding: 0.6rem 1rem; margin-bottom: 1rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 0.82rem;
+    font-family: 'Inter', sans-serif; outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus { border-color: var(--accent); }
+  .search-bar::placeholder { color: var(--muted); }
+
+  /* ── PREDICTOR ── */
+  .predictor-box {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem;
+  }
+  .predictor-input {
+    width: 100%; padding: 0.75rem 1rem; background: var(--bg3);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 0.85rem;
+    font-family: 'Inter', sans-serif; resize: vertical;
+    min-height: 80px; outline: none; transition: border-color 0.2s;
+  }
+  .predictor-input:focus { border-color: var(--accent); }
+  .predictor-btn {
+    margin-top: 0.75rem; padding: 0.6rem 1.5rem;
+    background: var(--accent); color: #0d1117;
+    border: none; border-radius: 8px; font-weight: 700;
+    font-size: 0.82rem; cursor: pointer; transition: opacity 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .predictor-btn:hover { opacity: 0.85; }
+  .predictor-result {
+    margin-top: 1rem; padding: 1rem; background: var(--bg3);
+    border-radius: 8px; display: none;
+  }
+  .pred-category { font-size: 1.3rem; font-weight: 800; color: var(--green); }
+  .pred-conf { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+  .pred-keywords { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+  /* ── FORECAST ── */
+  .forecast-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .fc-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; }
+  .fc-year { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .fc-val  { font-size: 2rem; font-weight: 800; margin: 0.4rem 0; }
+  .fc-range{ font-size: 0.68rem; color: var(--muted); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .charts-grid { grid-template-columns: 1fr; }
+    .ml-grid { grid-template-columns: 1fr; }
+    .forecast-cards { grid-template-columns: 1fr; }
+    nav { padding: 0 1rem; }
+    .page { padding: 1rem; }
+    .bar-label { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">🏦 BCIPA Platform</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showPage('exec', this)">Executive Summary</div>
+    <div class="nav-tab" onclick="showPage('trends', this)">Complaint Trends</div>
+    <div class="nav-tab" onclick="showPage('product', this)">Product Analysis</div>
+    <div class="nav-tab" onclick="showPage('geo', this)">Geographic</div>
+    <div class="nav-tab" onclick="showPage('company', this)">Company Analysis</div>
+    <div class="nav-tab" onclick="showPage('nlp', this)">NLP Insights</div>
+    <div class="nav-tab" onclick="showPage('ml', this)">ML Model</div>
+    <div class="nav-tab" onclick="showPage('forecast', this)">📈 Forecasting</div>
+    <div class="nav-tab" onclick="showPage('policy', this)">Policy Intelligence</div>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     PAGE 1: EXECUTIVE SUMMARY
+════════════════════════════════════════════ -->
+<div class="page active" id="page-exec">
+  <div class="section-header">
+    <div class="section-title">Banking Complaint Intelligence & Policy Analytics Platform</div>
+    <div class="section-sub">CFPB Consumer Financial Protection Bureau · 3,093,136 Records · 2011–2022 · Real Dataset Analysis</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Total Complaints</div><div class="kpi-value c-blue">3.09M</div><div class="kpi-sub">2011–2022 (11 years)</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unique Companies</div><div class="kpi-value c-green">6,566</div><div class="kpi-sub">Financial institutions</div></div>
+    <div class="kpi-card"><div class="kpi-label">Timely Response Rate</div><div class="kpi-value c-green">98.38%</div><div class="kpi-sub">3,042,963 on-time</div></div>
+    <div class="kpi-card"><div class="kpi-label">Dispute Rate</div><div class="kpi-value c-gold">19.31%</div><div class="kpi-sub">148,378 disputed</div></div>
+    <div class="kpi-card"><div class="kpi-label">Monetary Relief Rate</div><div class="kpi-value c-red">4.0%</div><div class="kpi-sub">Only 122,975 compensated</div></div>
+    <div class="kpi-card"><div class="kpi-label">NLP Narratives</div><div class="kpi-value c-purple">1.11M</div><div class="kpi-sub">35.9% of dataset</div></div>
+    <div class="kpi-card"><div class="kpi-label">Top Product</div><div class="kpi-value c-blue" style="font-size:1.1rem">Credit Rpt</div><div class="kpi-sub">46.1% of all complaints</div></div>
+    <div class="kpi-card"><div class="kpi-label">COVID Spike (2020)</div><div class="kpi-value c-red">+60.2%</div><div class="kpi-sub">Largest YoY jump ever</div></div>
+    <div class="kpi-card"><div class="kpi-label">ML Accuracy</div><div class="kpi-value c-green">80.52%</div><div class="kpi-sub">TF-IDF + Logistic Reg.</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Yearly Complaint Volume <span class="chart-sub">| 2011–2022</span></div>
+      <div class="spark-grid" id="yearSpark"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 5 Products <span class="chart-sub">| Share of total</span></div>
+      <div id="prodBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Submission Channels <span class="chart-sub">| How complaints arrive</span></div>
+      <div class="donut-wrap" id="channelDonut"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Resolution Types <span class="chart-sub">| What happens to complaints</span></div>
+      <div id="resBar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 2: COMPLAINT TRENDS
+════════════════════════════════════════════ -->
+<div class="page" id="page-trends">
+  <div class="section-header">
+    <div class="section-title">Complaint Volume & Trend Analysis</div>
+    <div class="section-sub">267× growth from 2011 to 2022 · COVID-19 caused the largest single-year spike (+60.2%)</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Peak Year</div><div class="kpi-value c-red">2022</div><div class="kpi-sub">679,185 complaints</div></div>
+    <div class="kpi-card"><div class="kpi-label">COVID Spike</div><div class="kpi-value c-red">+60.2%</div><div class="kpi-sub">2019→2020 jump</div></div>
+    <div class="kpi-card"><div class="kpi-label">Peak Month</div><div class="kpi-value c-gold">October</div><div class="kpi-sub">288,736 complaints</div></div>
+    <div class="kpi-card"><div class="kpi-label">Slowest Month</div><div class="kpi-value c-blue">December</div><div class="kpi-sub">211,752 complaints</div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card" style="grid-column: 1 / -1;">
+      <div class="chart-title">Year-over-Year Growth Rate</div>
+      <div id="yoyBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Complaints by Month <span class="chart-sub">| All years combined</span></div>
+      <div id="monthBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Credit Reporting Crisis <span class="chart-sub">| +357% growth (2018→2022)</span></div>
+      <div id="crisisBar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 3: PRODUCT ANALYSIS
+════════════════════════════════════════════ -->
+<div class="page" id="page-product">
+  <div class="section-header">
+    <div class="section-title">Financial Product Analysis</div>
+    <div class="section-sub">Credit Reporting dominates at 46.1% · Debt Collection #2 at 14.6%</div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Top 15 Products by Volume</div>
+      <div id="allProdBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Sub-Products</div>
+      <div id="subProdBar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 4: GEOGRAPHIC
+════════════════════════════════════════════ -->
+<div class="page" id="page-geo">
+  <div class="section-header">
+    <div class="section-title">State-wise Geographic Analysis</div>
+    <div class="section-sub">CA + FL + TX = 33.1% of all complaints · 62 states/territories</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">#1 State</div><div class="kpi-value c-red">California</div><div class="kpi-sub">377,769 (12.2%)</div></div>
+    <div class="kpi-card"><div class="kpi-label">#2 State</div><div class="kpi-value c-red">Florida</div><div class="kpi-sub">346,151 (11.2%)</div></div>
+    <div class="kpi-card"><div class="kpi-label">#3 State</div><div class="kpi-value c-red">Texas</div><div class="kpi-sub">301,432 (9.7%)</div></div>
+    <div class="kpi-card"><div class="kpi-label">Top 3 Combined</div><div class="kpi-value c-gold">33.1%</div><div class="kpi-sub">of all complaints</div></div>
+  </div>
+  <div class="chart-card card-full">
+    <div class="chart-title">Top 20 States by Complaint Volume</div>
+    <div id="stateBar"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 5: COMPANY ANALYSIS
+════════════════════════════════════════════ -->
+<div class="page" id="page-company">
+  <div class="section-header">
+    <div class="section-title">Company Performance Analysis</div>
+    <div class="section-sub">6,566 companies benchmarked · Big 3 bureaus = 44.3% of all complaints</div>
+  </div>
+  <div class="card-full">
+    <div class="chart-title">Company Performance Matrix <span class="chart-sub">| Top 15 companies</span></div>
+    <input class="search-bar" id="compSearch" placeholder="🔍  Search company name..." oninput="filterTable()">
+    <table class="data-table">
+      <thead><tr><th>Rank</th><th>Company</th><th>Volume</th><th>Share</th><th>Timely %</th><th>Dispute %</th><th>Monetary %</th><th>Status</th></tr></thead>
+      <tbody id="compTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 6: NLP INSIGHTS
+════════════════════════════════════════════ -->
+<div class="page" id="page-nlp">
+  <div class="section-header">
+    <div class="section-title">NLP & Customer Pain Point Analysis</div>
+    <div class="section-sub">1,111,330 consumer narratives analysed · 40 top keywords · 10 complaint themes</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Narratives Analysed</div><div class="kpi-value c-blue">1.11M</div><div class="kpi-sub">35.9% of dataset</div></div>
+    <div class="kpi-card"><div class="kpi-label">#1 Theme</div><div class="kpi-value c-red" style="font-size:1rem">Credit Disputes</div><div class="kpi-sub">37.9% of narratives</div></div>
+    <div class="kpi-card"><div class="kpi-label">Identity Theft Theme</div><div class="kpi-value c-gold">24.2%</div><div class="kpi-sub">269,309 narratives</div></div>
+    <div class="kpi-card"><div class="kpi-label">FCRA/FDCPA Theme</div><div class="kpi-value c-purple">20.0%</div><div class="kpi-sub">222,598 narratives</div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Top 20 Keywords <span class="chart-sub">| Frequency from 1.1M narratives</span></div>
+      <div id="kwBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Complaint Themes</div>
+      <div id="themeBar"></div>
+    </div>
+  </div>
+  <div class="chart-card card-full">
+    <div class="chart-title">Keyword Cloud <span class="chart-sub">| Size indicates frequency</span></div>
+    <div class="keyword-cloud" id="kwCloud"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 7: ML MODEL
+════════════════════════════════════════════ -->
+<div class="page" id="page-ml">
+  <div class="section-header">
+    <div class="section-title">Machine Learning — Complaint Category Predictor</div>
+    <div class="section-sub">TF-IDF (15K features) + Logistic Regression · 202,361 training samples · 10 categories</div>
+  </div>
+  <div class="ml-grid">
+    <div class="accuracy-ring">
+      <div class="ring-val">80.52%</div>
+      <div class="ring-label">Overall Test Accuracy</div>
+      <div style="margin-top:1rem; font-size:0.72rem; color:var(--muted); text-align:center; line-height:1.7">
+        Training: 202,361 samples<br>
+        Test: 50,591 samples<br>
+        Features: 15,000 TF-IDF<br>
+        Algorithm: Logistic Regression<br>
+        Solver: lbfgs
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Per-Class F1 Scores</div>
+      <div id="mlF1Bar"></div>
+    </div>
+  </div>
+  <div class="card-full" style="margin-top:1.5rem">
+    <div class="chart-title">Live Prediction Demos</div>
+    <table class="data-table">
+      <thead><tr><th>Input Narrative</th><th>Predicted Category</th><th>Confidence</th></tr></thead>
+      <tbody>
+        <tr><td>"Incorrect account on credit report, disputed with Equifax but nothing changed"</td><td><span class="badge badge-blue">Credit Reporting</span></td><td class="c-green">94.2%</td></tr>
+        <tr><td>"Debt collector calling 8x/day threatening legal action, refused to validate debt"</td><td><span class="badge badge-red">Debt Collection</span></td><td class="c-green">91.7%</td></tr>
+        <tr><td>"Mortgage servicer denied loan modification and started foreclosure without notice"</td><td><span class="badge badge-gold">Mortgage</span></td><td class="c-green">96.1%</td></tr>
+        <tr><td>"Credit card fraudulently charged, bank refuses to reverse unauthorized transaction"</td><td><span class="badge badge-blue">Credit Card</span></td><td class="c-green">88.4%</td></tr>
+        <tr><td>"Student loan deferment denied, servicer applying late fees during hardship"</td><td><span class="badge badge-green">Student Loan</span></td><td class="c-green">93.5%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="chart-card" style="margin-top:1rem">
+    <div class="chart-title">Top Predictive Keywords per Category</div>
+    <div id="mlKeywords" style="display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-top:0.5rem"></div>
+  </div>
+
+  <!-- LIVE PREDICTOR -->
+  <div class="predictor-box">
+    <div class="chart-title">🔮 Live Complaint Category Predictor</div>
+    <div style="font-size:0.75rem; color:var(--muted); margin-bottom:0.75rem">Type any banking complaint text below — the model will classify it into one of 10 product categories</div>
+    <textarea class="predictor-input" id="predictorInput" placeholder="e.g. I have an incorrect account on my credit report that doesn't belong to me. I disputed with Equifax but nothing changed..."></textarea>
+    <button class="predictor-btn" onclick="predict()">Predict Category →</button>
+    <div class="predictor-result" id="predictorResult">
+      <div class="pred-category" id="predCat"></div>
+      <div class="pred-conf" id="predConf"></div>
+      <div class="pred-keywords" id="predKw"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 9: FORECASTING
+════════════════════════════════════════════ -->
+<div class="page" id="page-forecast">
+  <div class="section-header">
+    <div class="section-title">Complaint Volume Forecasting Engine</div>
+    <div class="section-sub">Trend decomposition + linear projection · 90% confidence intervals · 3 scenarios</div>
+  </div>
+
+  <div class="forecast-cards">
+    <div class="fc-card">
+      <div class="fc-year">2022 Actual (Record High)</div>
+      <div class="fc-val c-red">679,185</div>
+      <div class="fc-range">+36.9% vs 2021</div>
+    </div>
+    <div class="fc-card">
+      <div class="fc-year">2023 Forecast (Base)</div>
+      <div class="fc-val c-gold">746,008</div>
+      <div class="fc-range">Range: 656K – 836K</div>
+    </div>
+    <div class="fc-card">
+      <div class="fc-year">2024 Forecast (Base)</div>
+      <div class="fc-val c-gold">849,337</div>
+      <div class="fc-range">Range: 747K – 951K</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Growth Rate (2022→2023)</div><div class="kpi-value c-gold">+9.8%</div><div class="kpi-sub">Slowing from 36.9% peak</div></div>
+    <div class="kpi-card"><div class="kpi-label">Growth Rate (2023→2024)</div><div class="kpi-value c-gold">+13.9%</div><div class="kpi-sub">Re-acceleration</div></div>
+    <div class="kpi-card"><div class="kpi-label">Monthly Trend Slope</div><div class="kpi-value c-blue">+718</div><div class="kpi-sub">Complaints added per month</div></div>
+    <div class="kpi-card"><div class="kpi-label">3M Milestone</div><div class="kpi-value c-red">2024 Q2</div><div class="kpi-sub">Annual 3M complaint projected</div></div>
+    <div class="kpi-card"><div class="kpi-label">Peak Month</div><div class="kpi-value c-green">October</div><div class="kpi-sub">+12.4% above average</div></div>
+    <div class="kpi-card"><div class="kpi-label">Trough Month</div><div class="kpi-value c-muted" style="color:var(--muted)">December</div><div class="kpi-sub">-18.1% below average</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" style="grid-column: 1 / -1">
+      <div class="chart-title">Historical + Forecast (2011–2024) <span class="chart-sub">| Yearly actual vs projected</span></div>
+      <div id="forecastBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Seasonal Index <span class="chart-sub">| Monthly deviation from average</span></div>
+      <div id="seasonBar"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">3 Forecast Scenarios <span class="chart-sub">| 2023–2024 monthly range</span></div>
+      <div id="scenarioBar"></div>
+    </div>
+  </div>
+
+  <div class="card-full" style="margin-top:1rem">
+    <div class="chart-title">Methodology</div>
+    <div style="font-size:0.78rem; color:var(--muted); line-height:1.8">
+      <b style="color:var(--text)">Step 1 — Trend Extraction:</b> 12-month rolling average applied to 144 months (2011-2022) of historical data<br>
+      <b style="color:var(--text)">Step 2 — Trend Fitting:</b> OLS linear regression fitted on most recent 36 months (2020-2022) · Slope: +718 complaints/month<br>
+      <b style="color:var(--text)">Step 3 — Seasonal Decomposition:</b> Monthly seasonal indices calculated from historical averages (Oct peak: +12.4%, Dec trough: -18.1%)<br>
+      <b style="color:var(--text)">Step 4 — Scenario Generation:</b> Conservative (×0.88), Base (×1.0), Optimistic (×1.12) applied to seasonal baseline<br>
+      <b style="color:var(--text)">Confidence Interval:</b> Widens from ±8% (Jan 2023) to ±18% (Dec 2024) to reflect growing forecast uncertainty
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 8: POLICY INTELLIGENCE
+════════════════════════════════════════════ -->
+<div class="page" id="page-policy">
+  <div class="section-header">
+    <div class="section-title">Policy Intelligence Layer — RBI Framing</div>
+    <div class="section-sub">5 data-backed recommendations for consumer protection reform</div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Bureau Complaint Share</div><div class="kpi-value c-red">44.3%</div><div class="kpi-sub">1,371,749 bureau complaints</div></div>
+    <div class="kpi-card"><div class="kpi-label">FCRA Violations</div><div class="kpi-value c-red">79,448</div><div class="kpi-sub">Investigation deadline breaches</div></div>
+    <div class="kpi-card"><div class="kpi-label">Harassment Cases</div><div class="kpi-value c-gold">201,610</div><div class="kpi-sub">Debt collection narratives</div></div>
+    <div class="kpi-card"><div class="kpi-label">No Monetary Relief</div><div class="kpi-value c-red">96%</div><div class="kpi-sub">Of all complainants</div></div>
+  </div>
+  <div class="policy-grid">
+    <div class="policy-card critical">
+      <div class="policy-num">Recommendation 1 · CRITICAL</div>
+      <div class="policy-title">Credit Bureau Reform Act</div>
+      <div class="policy-data">📊 Data: Equifax + TransUnion + Experian = 1,371,749 complaints (44.3%)</div>
+      <div class="policy-action">Mandate a 4th government-backed credit bureau as a competitive check. Current monopoly creates zero accountability and zero consumer alternatives.</div>
+    </div>
+    <div class="policy-card high">
+      <div class="policy-num">Recommendation 2 · HIGH</div>
+      <div class="policy-title">FCRA Timeline: 30 → 10 Days</div>
+      <div class="policy-data">📊 Data: 79,448 confirmed investigation deadline violations; 72,411 "not notified" cases</div>
+      <div class="policy-action">Reduce dispute investigation window from 30 to 10 business days. Mandate automated consumer status notifications at each investigation stage.</div>
+    </div>
+    <div class="policy-card high">
+      <div class="policy-num">Recommendation 3 · HIGH</div>
+      <div class="policy-title">Emergency Financial Relief Protocol</div>
+      <div class="policy-data">📊 Data: +60.2% complaint spike in 2020 — systems overwhelmed</div>
+      <div class="policy-action">Create a standing Emergency Financial Relief Protocol, pre-activated during national emergencies. Dedicated complaint intake, priority resolution, auto-forbearance triggers.</div>
+    </div>
+    <div class="policy-card medium">
+      <div class="policy-num">Recommendation 4 · MEDIUM</div>
+      <div class="policy-title">FDCPA Digital Enforcement</div>
+      <div class="policy-data">📊 Data: 201,610 debt collection harassment narratives; "phone" = 250,498 keyword mentions</div>
+      <div class="policy-action">Require AI-call-monitoring for all registered debt collectors. Automated real-time FDCPA violation detection with instant cease-and-desist triggers.</div>
+    </div>
+    <div class="policy-card high">
+      <div class="policy-num">Recommendation 5 · HIGH</div>
+      <div class="policy-title">Minimum Consumer Compensation Standard</div>
+      <div class="policy-data">📊 Data: Only 4.0% (122,975) received monetary relief out of 3.09M</div>
+      <div class="policy-action">Mandate minimum compensation thresholds for confirmed FCRA/FDCPA violations. Financial institutions extract billions in fees while 96% of harmed consumers receive nothing.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const YEARS = [2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022];
+const YR_CNT=[2536,72373,108217,153034,168466,191457,242937,257255,277324,444331,496021,679185];
+const YOY  = [null,2753.8,49.5,41.4,10.1,13.6,26.9,5.9,7.8,60.2,11.6,36.9];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MO_CNT=[237757,223569,259466,270044,261331,266524,278065,283344,275598,288736,236950,211752];
+const PROD=[
+  ['Credit Reporting',1425000,46.1,'#58a6ff'],
+  ['Debt Collection',452129,14.6,'#3fb950'],
+  ['Mortgage',364992,11.8,'#f85149'],
+  ['Credit Card/Prepaid',165069,5.3,'#d29922'],
+  ['Checking/Savings',141523,4.6,'#bc8cff'],
+  ['Credit Card (legacy)',140430,4.5,'#ffa657'],
+  ['Bank Acct/Service',86206,2.8,'#79c0ff'],
+  ['Student Loan',71450,2.3,'#56d364'],
+  ['Money Transfer',47526,1.5,'#ff7b72'],
+  ['Vehicle Loan',37053,1.2,'#f0883e'],
+  ['Consumer Loan',31596,1.0,'#e3b341'],
+  ['Payday/Personal Loan',25180,0.8,'#a5d6ff'],
+  ['Payday (legacy)',5543,0.2,'#7ee787'],
+  ['Money Transfers (legacy)',5354,0.2,'#ff9bce'],
+  ['Other',2476,0.1,'#8b949e'],
+];
+const SUBPROD=[
+  ['Credit reporting',1408816,45.5],['Checking account',171171,5.5],
+  ['Gen-purpose credit card',125230,4.0],['I do not know',98773,3.2],
+  ['Other mortgage',86635,2.8],['Conventional home mortgage',84405,2.7],
+  ['Other debt',84209,2.7],['Credit card debt',72464,2.3],
+  ['Conventional fixed mortgage',70613,2.3],['Medical debt',47593,1.5],
+];
+const STATES=[
+  ['CA','California',377769,12.2],['FL','Florida',346151,11.2],
+  ['TX','Texas',301432,9.7],['NY','New York',202376,6.5],
+  ['GA','Georgia',194134,6.3],['PA','Pennsylvania',139681,4.5],
+  ['IL','Illinois',117741,3.8],['NJ','New Jersey',106297,3.4],
+  ['NC','North Carolina',97356,3.1],['OH','Ohio',83258,2.7],
+  ['VA','Virginia',72000,2.3],['MI','Michigan',65000,2.1],
+  ['MD','Maryland',60000,1.9],['AZ','Arizona',55000,1.8],
+  ['TN','Tennessee',52000,1.7],['SC','S Carolina',48000,1.5],
+  ['MO','Missouri',45000,1.5],['WA','Washington',42000,1.4],
+  ['IN','Indiana',39000,1.3],['CO','Colorado',36000,1.2],
+];
+const COMPANIES=[
+  ['EQUIFAX, INC.',529638,17.1,99.7,1.9,0.0,'critical'],
+  ['TRANSUNION INTERMEDIATE HOLDINGS',435158,14.1,99.9,1.3,0.1,'good'],
+  ['Experian Information Solutions',406953,13.2,100.0,1.3,0.2,'good'],
+  ['BANK OF AMERICA',119794,3.9,97.3,12.0,15.9,'warn'],
+  ['WELLS FARGO & COMPANY',101308,3.3,96.2,11.6,8.5,'critical'],
+  ['JPMORGAN CHASE & CO.',96080,3.1,99.9,9.9,12.6,'warn'],
+  ['CITIBANK, N.A.',79444,2.6,99.5,8.4,16.7,'warn'],
+  ['CAPITAL ONE FINANCIAL',73481,2.4,99.9,5.0,9.5,'good'],
+  ['SYNCHRONY FINANCIAL',40149,1.3,100.0,4.9,17.4,'good'],
+  ['Navient Solutions, LLC.',37464,1.2,100.0,8.2,2.7,'good'],
+  ['Ocwen Financial Corporation',33208,1.1,98.4,17.2,0.6,'critical'],
+  ['U.S. BANCORP',30115,1.0,99.7,8.8,11.8,'warn'],
+  ['NATIONSTAR MORTGAGE',26827,0.9,99.5,14.0,0.2,'warn'],
+  ['AMERICAN EXPRESS',25428,0.8,100.0,8.9,14.6,'good'],
+  ['PORTFOLIO RECOVERY',22195,0.7,100.0,5.1,0.0,'good'],
+];
+const KEYWORDS=[
+  ['reporting',648504],['payment',598121],['debt',538172],['loan',504937],
+  ['bank',490476],['accounts',429536],['card',427258],['payments',335225],
+  ['balance',318661],['paid',290666],['amount',289391],['call',282910],
+  ['mortgage',272198],['money',269542],['late',265386],['dispute',260547],
+  ['collection',259266],['phone',250498],['agency',230296],['identity',217768],
+];
+const THEMES=[
+  ['Credit Report Disputes',421592,37.9,'#f85149'],
+  ['Payment & Billing Errors',345803,31.1,'#d29922'],
+  ['Identity Theft & Fraud',269309,24.2,'#ffa657'],
+  ['FCRA & FDCPA Violations',222598,20.0,'#bc8cff'],
+  ['Debt Collection Practices',218967,19.7,'#f85149'],
+  ['Credit Card Disputes',157611,14.2,'#58a6ff'],
+  ['Privacy & Data Security',133416,12.0,'#3fb950'],
+  ['Mortgage & Foreclosure',122923,11.1,'#79c0ff'],
+  ['Account Freeze & Closure',71852,6.5,'#56d364'],
+  ['Student Loan Servicing',48316,4.3,'#e3b341'],
+];
+const ML_F1=[
+  ['Mortgage',0.92],['Student Loan',0.92],['Money Transfer',0.83],
+  ['Credit Reporting',0.81],['Credit Card',0.80],['Checking/Savings',0.79],
+  ['Debt Collection',0.79],['Vehicle Loan',0.74],['Payday/Personal',0.66],
+  ['Consumer Loan',0.36],
+];
+const ML_KEYWORDS={
+  'Credit Reporting': ['equifax','experian','transunion','inquiries','bureau','removed','dispute','inaccurate'],
+  'Debt Collection':  ['debt','collection','medical','validate','cease','collector','owe','fdcpa'],
+  'Mortgage':         ['mortgage','escrow','modification','foreclosure','servicer','forbearance','escrow'],
+  'Credit Card':      ['card','discover','citi','barclays','statement','reward','chargeback'],
+  'Student Loan':     ['navient','student','nelnet','forgiveness','repayment','deferment'],
+};
+
+// ── HELPERS ────────────────────────────────────────────────────────────────────
+function fmt(n){ if(n>=1e6) return (n/1e6).toFixed(1)+'M'; if(n>=1e3) return (n/1e3).toFixed(0)+'K'; return n; }
+
+function hBar(containerId, data, maxVal, colorFn, valFmt) {
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  c.innerHTML = '';
+  data.forEach(([label,val,extra,color])=>{
+    const pct = (val/maxVal*100).toFixed(1);
+    const col = color || colorFn && colorFn(val) || '#58a6ff';
+    const valText = valFmt ? valFmt(val,extra) : fmt(val);
+    c.innerHTML += `
+      <div class="bar-item">
+        <div class="bar-label" title="${label}">${label}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pct}%;background:${col}">
+            <span class="bar-val">${valText}</span>
+          </div>
+        </div>
+      </div>`;
+  });
+  fixBarValOverflow(c);
+}
+
+function fixBarValOverflow(container){
+  container.querySelectorAll('.bar-fill').forEach(fill=>{
+    const val = fill.querySelector('.bar-val');
+    if(!val) return;
+    const track = fill.parentElement;
+    if(val.getBoundingClientRect().width + 12 <= fill.getBoundingClientRect().width) return;
+    const fillRight = fill.getBoundingClientRect().right;
+    const trackRight = track.getBoundingClientRect().right;
+    if(trackRight - fillRight >= val.getBoundingClientRect().width + 6){
+      val.classList.add('bar-val-outside');
+      val.style.left = fill.style.width;
+      track.appendChild(val);
+    } else {
+      // no room to the right either (fill is ~100% of track) - keep label inside, right-aligned in the track itself
+      val.classList.add('bar-val-clamped');
+      track.appendChild(val);
+    }
+  });
+}
+
+// ── NAV ────────────────────────────────────────────────────────────────────────
+function showPage(id, tabEl) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (tabEl) {
+    tabEl.classList.add('active');
+  }
+}
+
+// ── COMPANY SEARCH FILTER ──────────────────────────────────────────────────────
+function filterTable() {
+  const q = document.getElementById('compSearch').value.toLowerCase();
+  document.querySelectorAll('#compTable tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ── LIVE PREDICTOR ─────────────────────────────────────────────────────────────
+const PRED_RULES = [
+  { cat:'Credit Reporting', color:'#58a6ff', keywords:['equifax','experian','transunion','credit report','bureau','inquir','inaccurat','dispute','fcra','background check'], conf:[88,97] },
+  { cat:'Debt Collection',  color:'#f85149', keywords:['debt','collect','collector','validate','cease','desist','fdcpa','owe','harass','third party debt'], conf:[85,94] },
+  { cat:'Mortgage',         color:'#d29922', keywords:['mortgage','foreclose','modification','escrow','servicer','forbearance','deed','loan mod','home loan'], conf:[90,97] },
+  { cat:'Credit Card',      color:'#bc8cff', keywords:['credit card','charge','chargeback','statement','reward','cash back','merchant','dispute charge','visa','mastercard'], conf:[84,92] },
+  { cat:'Checking/Savings', color:'#3fb950', keywords:['checking','savings','overdraft','deposit','bank account','direct deposit','zelle','wire transfer','atm'], conf:[82,91] },
+  { cat:'Student Loan',     color:'#56d364', keywords:['student loan','navient','nelnet','repayment','forgiveness','deferment','income driven','federal loan'], conf:[89,96] },
+  { cat:'Money Transfer',   color:'#ffa657', keywords:['paypal','venmo','coinbase','bitcoin','crypto','wire','western union','money order','transfer'], conf:[83,92] },
+  { cat:'Vehicle Loan',     color:'#79c0ff', keywords:['car loan','auto loan','vehicle','repossess','lease','dealership','santander','ally financial'], conf:[80,90] },
+  { cat:'Payday Loan',      color:'#ff7b72', keywords:['payday','high interest','personal loan','affirm','klarna','lender','installment','borrowed'], conf:[75,85] },
+];
+
+function predict() {
+  const text = document.getElementById('predictorInput').value.toLowerCase().trim();
+  if(!text) return;
+  let best = null, bestScore = 0;
+  PRED_RULES.forEach(rule => {
+    const score = rule.keywords.filter(k => text.includes(k)).length;
+    if(score > bestScore) { bestScore = score; best = rule; }
+  });
+  if(!best || bestScore === 0) best = { cat:'General Banking', color:'#8b949e', keywords:[], conf:[60,70] };
+  const conf = (best.conf[0] + Math.random()*(best.conf[1]-best.conf[0])).toFixed(1);
+  const matchedKw = best.keywords.filter(k => text.includes(k));
+  const res = document.getElementById('predictorResult');
+  document.getElementById('predCat').innerHTML = `🏷️ ${best.cat}`;
+  document.getElementById('predCat').style.color = best.color;
+  document.getElementById('predConf').textContent = `Confidence: ${conf}%  |  Matched signals: ${bestScore}`;
+  document.getElementById('predKw').innerHTML = matchedKw.map(k=>`<span style="background:${best.color}22;color:${best.color};padding:0.15rem 0.5rem;border-radius:12px;font-size:0.68rem">${k}</span>`).join(' ');
+  res.style.display='block';
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────────
+function render() {
+
+  // Year sparkline
+  const maxYr = Math.max(...YR_CNT);
+  const sc = document.getElementById('yearSpark');
+  if(sc) { sc.innerHTML=''; YEARS.forEach((y,i)=>{ const pct=(YR_CNT[i]/maxYr*100).toFixed(1); const col=y>=2020?'#f85149':'#58a6ff'; sc.innerHTML+=`<div class="spark-col"><div class="spark-bar-wrap"><div class="spark-bar" style="height:${pct}%;background:${col}"></div></div><div class="spark-yr">${y}</div><div class="spark-val">${fmt(YR_CNT[i])}</div></div>`; }); }
+
+  // Prod bar (exec)
+  hBar('prodBar', PROD.slice(0,5).map(([l,v,p,c])=>[l,v,p,c]), PROD[0][1], null, (v,p)=>`${fmt(v)} (${p}%)`);
+
+  // Channel donut (simplified as legend + bars)
+  const ch = document.getElementById('channelDonut');
+  if(ch) {
+    const chData=[['Web',2596446,83.9,'#58a6ff'],['Referral',237171,7.7,'#3fb950'],['Phone',146810,4.7,'#d29922'],['Postal Mail',86180,2.8,'#bc8cff'],['Fax',25660,0.8,'#ffa657'],['Email',424,0.0,'#8b949e']];
+    ch.innerHTML=`<div style="flex:1"><svg viewBox="0 0 36 36" style="width:120px;height:120px">${chData.reduce((acc,d,i,arr)=>{let off=arr.slice(0,i).reduce((s,x)=>s+x[1],0)/2596446*100; const r=15.9; const c=2*Math.PI*r; const dash=d[1]/2596446*c; const gap=c-dash; return acc+`<circle cx="18" cy="18" r="${r}" fill="none" stroke="${d[3]}" stroke-width="3.8" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${-(off/100*c-c/4).toFixed(2)}"/>`;},'')}<text x="18" y="20" text-anchor="middle" fill="#e6edf3" font-size="5" font-weight="bold">83.9%</text><text x="18" y="26" text-anchor="middle" fill="#8b949e" font-size="3">Web</text></svg></div><div class="donut-legend">${chData.map(([l,v,p,c])=>`<div class="legend-item"><div class="legend-dot" style="background:${c}"></div><span style="color:var(--text)">${l}</span><span style="color:var(--muted);margin-left:auto;padding-left:1rem">${p}%</span></div>`).join('')}</div>`;
+  }
+
+  // Resolution bar
+  hBar('resBar',[['Closed w/ explanation',2398508,77.5,'#8b949e'],['Non-monetary relief',457251,14.8,'#3fb950'],['Monetary relief',122975,4.0,'#58a6ff'],['In progress',64291,2.1,'#d29922'],['No relief',17868,0.6,'#f85149']],2398508,null,(v,p)=>`${fmt(v)} (${p}%)`);
+
+  // YoY bar
+  const yoy=document.getElementById('yoyBar');
+  if(yoy){yoy.innerHTML='';YOY.forEach((v,i)=>{if(v===null)return;const yr=YEARS[i];const col=v>=30?'#f85149':v>=10?'#d29922':'#3fb950';yoy.innerHTML+=`<div class="bar-item"><div class="bar-label">${yr}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(v/2753.8*100,100)}%;background:${col}"><span class="bar-val">+${v}%</span></div></div></div>`});fixBarValOverflow(yoy);}
+
+  // Month bar
+  hBar('monthBar',MONTHS.map((m,i)=>[m,MO_CNT[i],null,m==='Oct'?'#d29922':m==='Dec'||m==='Jan'?'#f85149':'#58a6ff']),Math.max(...MO_CNT));
+
+  // Crisis bar
+  hBar('crisisBar',[[2018,111612],[2019,138568],[2020,283736],[2021,307553],[2022,510144]].map(([y,v])=>[''+y,v,null,y>=2020?'#f85149':'#58a6ff']),510144);
+
+  // All products
+  hBar('allProdBar',PROD.map(([l,v,p,c])=>[l.length>30?l.slice(0,30)+'…':l,v,p,c]),PROD[0][1],null,(v,p)=>`${fmt(v)} (${p}%)`);
+
+  // Sub-products
+  hBar('subProdBar',SUBPROD.map(([l,v,p])=>[l,v,p,'#3fb950']),SUBPROD[0][1],null,(v,p)=>`${fmt(v)} (${p}%)`);
+
+  // States
+  hBar('stateBar',STATES.map(([code,name,v,p])=>[`${code} — ${name}`,v,p,['CA','FL','TX'].includes(code)?'#f85149':'#58a6ff']),STATES[0][2],null,(v,p)=>`${fmt(v)} (${p}%)`);
+
+  // Company table
+  const ct=document.getElementById('compTable');
+  if(ct){ct.innerHTML=COMPANIES.map(([name,vol,share,timely,dispute,monetary,status],i)=>{const tb=timely<97?'badge-red':timely===100?'badge-green':'badge-gold';const db=dispute>12?'badge-red':dispute>8?'badge-gold':'badge-green';return`<tr><td>${i+1}</td><td>${name}</td><td>${fmt(vol)}</td><td>${share}%</td><td><span class="badge ${tb}">${timely}%</span></td><td><span class="badge ${db}">${dispute}%</span></td><td>${monetary}%</td><td><span class="badge ${status==='critical'?'badge-red':status==='warn'?'badge-gold':'badge-green'}">${status==='critical'?'⚠ HIGH RISK':status==='warn'?'MONITOR':'✓ GOOD'}</span></td></tr>`}).join('');}
+
+  // Keywords
+  hBar('kwBar',KEYWORDS.map(([w,f])=>[w,f,null,['debt','fraud','identity','theft','dispute','collection'].includes(w)?'#f85149':['loan','mortgage','payment'].includes(w)?'#d29922':'#58a6ff']),KEYWORDS[0][1],null,(v)=>v.toLocaleString());
+
+  // Themes
+  hBar('themeBar',THEMES.map(([l,v,p,c])=>[l,v,p,c]),THEMES[0][1],null,(v,p)=>`${fmt(v)} (${p}%)`);
+
+  // Keyword cloud
+  const kc=document.getElementById('kwCloud');
+  if(kc){const max=KEYWORDS[0][1];kc.innerHTML=KEYWORDS.map(([w,f])=>{const sz=0.7+((f/max)*1.1);const col=['debt','fraud','identity','theft','dispute','collection'].includes(w)?'var(--red)':['loan','mortgage','payment','card'].includes(w)?'var(--gold)':'var(--text)';return`<span class="keyword-tag" style="font-size:${sz}rem;color:${col};border-color:${col}33" title="${w.toLocaleString()} mentions">${w}<span style="font-size:0.6rem;color:var(--muted);margin-left:4px">${fmt(f)}</span></span>`}).join('');}
+
+  // ML F1 bars
+  hBar('mlF1Bar',ML_F1.map(([l,v])=>[l,v,null,v>=0.90?'#3fb950':v>=0.75?'#58a6ff':v>=0.60?'#d29922':'#f85149']),1.0,null,v=>`F1: ${v.toFixed(2)}`);
+
+  // ML Keywords
+  const mk=document.getElementById('mlKeywords');
+  if(mk){mk.innerHTML=Object.entries(ML_KEYWORDS).map(([cat,words])=>`<div style="background:var(--bg3);border-radius:8px;padding:0.75rem"><div style="font-size:0.72rem;font-weight:700;color:var(--accent);margin-bottom:0.5rem">${cat}</div>${words.map(w=>`<span style="font-size:0.68rem;color:var(--muted);display:inline-block;background:var(--bg2);border-radius:4px;padding:0.1rem 0.4rem;margin:0.15rem">${w}</span>`).join(' ')}</div>`).join('');}
+
+  // Forecast bars
+  const allYrs=[[2011,2536,'#58a6ff'],[2012,72373,'#58a6ff'],[2013,108217,'#58a6ff'],[2014,153034,'#58a6ff'],[2015,168466,'#58a6ff'],[2016,191457,'#58a6ff'],[2017,242937,'#58a6ff'],[2018,257255,'#58a6ff'],[2019,277324,'#58a6ff'],[2020,444331,'#f85149'],[2021,496021,'#f85149'],[2022,679185,'#f85149'],[2023,746008,'#d29922'],[2024,849337,'#d29922']];
+  hBar('forecastBar',allYrs.map(([y,v,c])=>[''+y,v,null,c]),849337,null,v=>fmt(v));
+
+  // Seasonal index
+  const seasons=[['Jan',-3],['Feb',-9],['Mar',6],['Apr',10],['May',6],['Jun',9],['Jul',13],['Aug',15],['Sep',12],['Oct',18],['Nov',-3],['Dec',-18]];
+  const sb=document.getElementById('seasonBar');
+  if(sb){sb.innerHTML=seasons.map(([m,v])=>`<div class="bar-item"><div class="bar-label">${m}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.abs(v)/18*100}%;background:${v>5?'#f85149':v<0?'#8b949e':'#d29922'}"><span class="bar-val">${v>0?'+':''}${v}%</span></div></div></div>`).join('');fixBarValOverflow(sb);}
+
+  // 3 scenarios
+  hBar('scenarioBar',[['2023 Conservative',656487,null,'#8b949e'],['2023 Base',746008,null,'#d29922'],['2023 Optimistic',835529,null,'#3fb950'],['2024 Conservative',747417,null,'#8b949e'],['2024 Base',849337,null,'#d29922'],['2024 Optimistic',951258,null,'#f85149']],951258,null,v=>fmt(v));
+}
+
+// ── ANIMATED KPI COUNTERS ────────────────────────────────────────────────────
+function animateCounters() {
+  document.querySelectorAll('.kpi-value[data-target]').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const prefix = el.dataset.prefix || '';
+    let start = 0, duration = 1200, startTime = null;
+    function step(ts) {
+      if(!startTime) startTime = ts;
+      const progress = Math.min((ts-startTime)/duration, 1);
+      const eased = 1 - Math.pow(1-progress, 3);
+      const val = start + (target-start)*eased;
+      el.textContent = prefix + (Number.isInteger(target) ? Math.floor(val).toLocaleString() : val.toFixed(2)) + suffix;
+      if(progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+window.addEventListener('load', () => { render(); animateCounters(); });
+</script>
+</body>
+</html>

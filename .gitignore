@@ -1,0 +1,11 @@
+# Raw dataset (~2GB) - too large for GitHub, download separately (see README)
+complaints.csv/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
